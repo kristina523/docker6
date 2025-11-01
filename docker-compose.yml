@@ -1,0 +1,81 @@
+# ==============================================================================
+# docker-compose.yml для управления несколькими X11 приложениями
+# Почему docker-compose: упрощает управление несколькими контейнерами,
+# позволяет определить общие настройки и легко запускать/останавливать приложения
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # Сервис xeyes - демонстрационное X11 приложение
+  # Почему xeyes: входит в пакет x11-apps, наглядно демонстрирует работу с X11
+  # ----------------------------------------------------------------------------
+  xeyes:
+    # Использование образа, собранного из Dockerfile
+    build: .
+    image: x11-apps:latest
+    
+    # Имя контейнера для удобной идентификации
+    container_name: xeyes-app
+    
+    # Для Windows: используем host.docker.internal для доступа к X серверу на хосте
+    # Почему host.docker.internal: специальное имя хоста Docker Desktop для доступа к Windows хосту
+    # Используем проброс портов для TCP соединения X11 (порт 6000 = display 0)
+    ports:
+      - "6000:6000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    # Переменные окружения
+    environment:
+      # DISPLAY - указывает на какой X дисплей выводить графику
+      # Для Windows: используем IP адрес хоста через host.docker.internal
+      # ${DISPLAY} - использует значение из окружения, или host.docker.internal:0 по умолчанию
+      - DISPLAY=${DISPLAY:-host.docker.internal:0}
+    
+    # Команда запуска приложения
+    command: xeyes
+    
+    # Интерактивный режим
+    # Почему нужны: некоторые графические приложения требуют stdin/tty для работы
+    stdin_open: true
+    tty: true
+
+  # ----------------------------------------------------------------------------
+  # Сервис calc - Java калькулятор
+  # Почему calc.jar: демонстрирует работу Java приложений с GUI в Docker
+  # ----------------------------------------------------------------------------
+  calc:
+    build: .
+    image: x11-apps:latest
+    container_name: calc-app
+    ports:
+      - "6000:6000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DISPLAY=${DISPLAY:-host.docker.internal:0}
+    # Запуск Java приложения
+    # Почему java -jar: стандартная команда для запуска исполняемых JAR файлов
+    command: java -jar /app/calc.jar
+    stdin_open: true
+    tty: true
+
+  # ----------------------------------------------------------------------------
+  # Сервис xclock - аналоговые часы (третье приложение из x11-apps)
+  # Почему xclock: простое приложение из пакета x11-apps, наглядно показывает время
+  # ----------------------------------------------------------------------------
+  xclock:
+    build: .
+    image: x11-apps:latest
+    container_name: xclock-app
+    ports:
+      - "6000:6000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DISPLAY=${DISPLAY:-host.docker.internal:0}
+    # Запуск часов
+    command: xclock
+    stdin_open: true
+    tty: true
+

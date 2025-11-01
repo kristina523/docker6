@@ -1,0 +1,11 @@
+# Файлы, игнорируемые при сборке Docker образа
+README.md
+.git
+.gitignore
+*.md
+.vscode
+.idea
+*.sh
+*.bat
+*.ps1
+
